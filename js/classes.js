@@ -4,7 +4,8 @@ class Sprite {
     imageSrc,
     scale = 1,
     framesMax = 1,
-    offset = { x: 0, y: 0 }
+    offset = { x: 0, y: 0 },
+    isBackground = false
   }) {
     this.position = position
     this.width = 50
@@ -17,20 +18,47 @@ class Sprite {
     this.framesElapsed = 0
     this.framesHold = 5
     this.offset = offset
+    this.isBackground = isBackground
   }
 
   draw() {
-    c.drawImage(
-      this.image,
-      this.framesCurrent * (this.image.width / this.framesMax),
-      0,
-      this.image.width / this.framesMax,
-      this.image.height,
-      this.position.x - this.offset.x,
-      this.position.y - this.offset.y,
-      (this.image.width / this.framesMax) * this.scale,
-      this.image.height * this.scale
-    )
+    if (this.isBackground) {
+      // Special handling for background to ensure full coverage
+      const originalWidth = 1024
+      const originalHeight = 576
+      const scaleX = canvas.width / originalWidth
+      const scaleY = canvas.height / originalHeight
+      const scale = Math.max(scaleX, scaleY)
+
+      const scaledWidth = originalWidth * scale
+      const scaledHeight = originalHeight * scale
+      const x = (canvas.width - scaledWidth) / 2
+      const y = (canvas.height - scaledHeight) / 2
+
+      c.drawImage(
+        this.image,
+        0,
+        0,
+        originalWidth,
+        originalHeight,
+        x,
+        y,
+        scaledWidth,
+        scaledHeight
+      )
+    } else {
+      c.drawImage(
+        this.image,
+        this.framesCurrent * (this.image.width / this.framesMax),
+        0,
+        this.image.width / this.framesMax,
+        this.image.height,
+        this.position.x - this.offset.x,
+        this.position.y - this.offset.y,
+        (this.image.width / this.framesMax) * this.scale,
+        this.image.height * this.scale
+      )
+    }
   }
 
   animateFrames() {
@@ -92,6 +120,7 @@ class Fighter extends Sprite {
     this.framesHold = 5
     this.sprites = sprites
     this.dead = false
+    this.canJump = true // Nueva propiedad para controlar si puede saltar
 
     for (const sprite in this.sprites) {
       sprites[sprite].image = new Image()
@@ -118,11 +147,17 @@ class Fighter extends Sprite {
     this.position.x += this.velocity.x
     this.position.y += this.velocity.y
 
-    // gravity function
-    if (this.position.y + this.height + this.velocity.y >= canvas.height - 96) {
+    // gravity function - calculate ground level based on canvas height
+    const groundOffset = Math.max(60, canvas.height * 0.02) // Adaptive ground level
+    const groundLevel = canvas.height - groundOffset
+    if (this.position.y + this.height + this.velocity.y >= groundLevel) {
       this.velocity.y = 0
-      this.position.y = 330
-    } else this.velocity.y += gravity
+      this.position.y = groundLevel - this.height
+      this.canJump = true // Permitir saltar cuando toque el suelo
+    } else {
+      this.velocity.y += gravity
+      this.canJump = false // No permitir saltar cuando esté en el aire
+    }
   }
 
   attack() {

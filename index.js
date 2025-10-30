@@ -1,35 +1,44 @@
 const canvas = document.querySelector('canvas')
 const c = canvas.getContext('2d')
 
-canvas.width = 1024
-canvas.height = 576
+// Set canvas to full screen
+canvas.width = window.innerWidth
+canvas.height = window.innerHeight
 
 c.fillRect(0, 0, canvas.width, canvas.height)
 
-const gravity = 0.7
+const gravity = 1.4
+let gameEnded = false
 
 const background = new Sprite({
-  position: {
-    x: 0,
-    y: 0
-  },
-  imageSrc: './img/background.png'
+  position: { x: 0, y: 0 },
+  imageSrc: './img/background.png',
+  isBackground: true
 })
+
+// Calculate initial scales based on screen size
+const baseShopScale = 2.75
+const baseFighterScale = 2.5
+const screenScale = Math.min(canvas.width / 1024, canvas.height / 576)
+
+// Calculate ground level for positioning (same as in Fighter class)
+const groundOffset = Math.max(96, canvas.height * 0.15)
+const groundLevel = canvas.height - groundOffset
 
 const shop = new Sprite({
   position: {
-    x: 600,
-    y: 128
+    x: canvas.width * 0.65,
+    y: groundLevel - 320 // Position shop on the ground
   },
   imageSrc: './img/shop.png',
-  scale: 2.75,
+  scale: baseShopScale * screenScale,
   framesMax: 6
 })
 
 const player = new Fighter({
   position: {
-    x: 0,
-    y: 0
+    x: canvas.width * 0.35, // Position player towards left-center
+    y: groundLevel - 150 // Start on ground
   },
   velocity: {
     x: 0,
@@ -41,7 +50,7 @@ const player = new Fighter({
   },
   imageSrc: './img/samuraiMack/Idle.png',
   framesMax: 8,
-  scale: 2.5,
+  scale: baseFighterScale * screenScale,
   offset: {
     x: 215,
     y: 157
@@ -88,8 +97,8 @@ const player = new Fighter({
 
 const enemy = new Fighter({
   position: {
-    x: 400,
-    y: 100
+    x: canvas.width * 0.60, // Position enemy towards right-center
+    y: groundLevel - 150 // Start on ground
   },
   velocity: {
     x: 0,
@@ -102,10 +111,10 @@ const enemy = new Fighter({
   },
   imageSrc: './img/kenji/Idle.png',
   framesMax: 4,
-  scale: 2.5,
+  scale: baseFighterScale * screenScale,
   offset: {
     x: 215,
-    y: 167
+    y: 172
   },
   sprites: {
     idle: {
@@ -166,6 +175,52 @@ const keys = {
 
 decreaseTimer()
 
+function resetGame() {
+  // Reset game state
+  gameEnded = false
+
+  // Reset timer
+  timer = 60
+  clearTimeout(timerId)
+  decreaseTimer()
+
+  // Reset player completely
+  player.health = 100
+  player.dead = false
+  player.position.x = canvas.width * 0.35
+  player.position.y = groundLevel - 150
+  player.velocity.x = 0
+  player.velocity.y = 0
+  player.canJump = true
+  player.isAttacking = false
+  player.framesCurrent = 0
+  player.framesElapsed = 0
+  // Force reset to idle sprite
+  player.image = player.sprites.idle.image
+  player.framesMax = player.sprites.idle.framesMax
+
+  // Reset enemy completely
+  enemy.health = 100
+  enemy.dead = false
+  enemy.position.x = canvas.width * 0.60
+  enemy.position.y = groundLevel - 150
+  enemy.velocity.x = 0
+  enemy.velocity.y = 0
+  enemy.canJump = true
+  enemy.isAttacking = false
+  enemy.framesCurrent = 0
+  enemy.framesElapsed = 0
+  // Force reset to idle sprite
+  enemy.image = enemy.sprites.idle.image
+  enemy.framesMax = enemy.sprites.idle.framesMax
+
+  // Reset UI
+  document.querySelector('#displayText').style.display = 'none'
+  document.querySelector('#playerHealth').style.width = '100%'
+  document.querySelector('#enemyHealth').style.width = '100%'
+  document.querySelector('#timer').innerHTML = timer
+}
+
 function animate() {
   window.requestAnimationFrame(animate)
   c.fillStyle = 'black'
@@ -183,10 +238,10 @@ function animate() {
   // player movement
 
   if (keys.a.pressed && player.lastKey === 'a') {
-    player.velocity.x = -5
+    player.velocity.x = -8
     player.switchSprite('run')
   } else if (keys.d.pressed && player.lastKey === 'd') {
-    player.velocity.x = 5
+    player.velocity.x = 8
     player.switchSprite('run')
   } else {
     player.switchSprite('idle')
@@ -201,10 +256,10 @@ function animate() {
 
   // Enemy movement
   if (keys.ArrowLeft.pressed && enemy.lastKey === 'ArrowLeft') {
-    enemy.velocity.x = -5
+    enemy.velocity.x = -8
     enemy.switchSprite('run')
   } else if (keys.ArrowRight.pressed && enemy.lastKey === 'ArrowRight') {
-    enemy.velocity.x = 5
+    enemy.velocity.x = 8
     enemy.switchSprite('run')
   } else {
     enemy.switchSprite('idle')
@@ -246,7 +301,7 @@ function animate() {
       rectangle2: player
     }) &&
     enemy.isAttacking &&
-    enemy.framesCurrent === 2
+    enemy.framesCurrent === 3
   ) {
     player.takeHit()
     enemy.isAttacking = false
@@ -257,13 +312,16 @@ function animate() {
   }
 
   // if player misses
-  if (enemy.isAttacking && enemy.framesCurrent === 2) {
+  if (enemy.isAttacking && enemy.framesCurrent === 3) {
     enemy.isAttacking = false
   }
 
   // end game based on health
   if (enemy.health <= 0 || player.health <= 0) {
-    determineWinner({ player, enemy, timerId })
+    if (!gameEnded) {
+      gameEnded = true
+      determineWinner({ player, enemy, timerId })
+    }
   }
 }
 
@@ -281,9 +339,11 @@ window.addEventListener('keydown', (event) => {
         player.lastKey = 'a'
         break
       case 'w':
-        player.velocity.y = -20
+        if (player.canJump) {
+          player.velocity.y = -20
+        }
         break
-      case ' ':
+      case 's':
         player.attack()
         break
     }
@@ -300,12 +360,21 @@ window.addEventListener('keydown', (event) => {
         enemy.lastKey = 'ArrowLeft'
         break
       case 'ArrowUp':
-        enemy.velocity.y = -20
+        if (enemy.canJump) {
+          enemy.velocity.y = -20
+        }
         break
       case 'ArrowDown':
         enemy.attack()
 
         break
+    }
+  }
+
+  // Reset game with R key
+  if (event.key === 'r' || event.key === 'R') {
+    if (gameEnded) {
+      resetGame()
     }
   }
 })

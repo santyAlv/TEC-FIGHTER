@@ -13,13 +13,15 @@ function rectangularCollision({ rectangle1, rectangle2 }) {
 function determineWinner({ player, enemy, timerId }) {
   clearTimeout(timerId)
   document.querySelector('#displayText').style.display = 'flex'
+  let message = ''
   if (player.health === enemy.health) {
-    document.querySelector('#displayText').innerHTML = 'Tie'
+    message = 'Time out'
   } else if (player.health > enemy.health) {
-    document.querySelector('#displayText').innerHTML = 'Player 1 Wins'
+    message = 'Player 1 Wins'
   } else if (player.health < enemy.health) {
-    document.querySelector('#displayText').innerHTML = 'Player 2 Wins'
+    message = 'Player 2 Wins'
   }
+  document.querySelector('#displayText').innerHTML = message + '<br><br>Press R to restart'
 }
 
 let timer = 60
@@ -32,6 +34,7 @@ function decreaseTimer() {
   }
 
   if (timer === 0) {
+    gameEnded = true
     determineWinner({ player, enemy, timerId })
   }
 }
