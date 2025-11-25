@@ -1,0 +1,203 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Press Start 2P', cursive;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: #fff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Estrellas de fondo animadas */
+.stars-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.star {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  animation: twinkle 3s infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+.container {
+  max-width: 900px;
+  width: 100%;
+  text-align: center;
+  z-index: 1;
+  background: rgba(10, 10, 10, 0.8);
+  padding: 40px;
+  border-radius: 12px;
+  border: 3px solid #ffb74d;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  animation: fadeIn 1s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1 {
+  font-size: 32px;
+  color: #ffb74d;
+  margin-bottom: 30px;
+  text-shadow: 3px 3px 0px #000, 6px 6px 10px rgba(0, 0, 0, 0.5);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.title-line {
+  width: 200px;
+  height: 4px;
+  background: #ffb74d;
+  margin: 20px auto;
+  box-shadow: 0 0 10px rgba(255, 183, 77, 0.5);
+}
+
+.game-description {
+  font-size: 14px;
+  line-height: 2;
+  margin-bottom: 40px;
+  color: #e0e0e0;
+  text-align: left;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.3);
+  border-left: 4px solid #ffb74d;
+  border-radius: 4px;
+}
+
+.game-description p {
+  margin-bottom: 20px;
+}
+
+.team-section {
+  margin-top: 40px;
+  padding-top: 30px;
+  border-top: 2px solid #333;
+}
+
+.team-title {
+  font-size: 20px;
+  color: #ffb74d;
+  margin-bottom: 25px;
+  text-shadow: 2px 2px 0px #000;
+}
+
+.team-members {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.member {
+  font-size: 12px;
+  padding: 15px;
+  background: rgba(255, 183, 77, 0.1);
+  border: 2px solid rgba(255, 183, 77, 0.3);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  text-align: left;
+}
+
+.member:hover {
+  background: rgba(255, 183, 77, 0.2);
+  border-color: #ffb74d;
+  transform: translateX(10px);
+  box-shadow: 0 4px 12px rgba(255, 183, 77, 0.3);
+}
+
+.member-name {
+  color: #ffb74d;
+  margin-bottom: 5px;
+}
+
+.start-button {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 16px;
+  padding: 20px 40px;
+  background: #ffb74d;
+  color: #000;
+  border: 3px solid #ff9800;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-block;
+  margin-top: 30px;
+  box-shadow: 0 4px 15px rgba(255, 183, 77, 0.4);
+  animation: buttonGlow 2s ease-in-out infinite;
+}
+
+@keyframes buttonGlow {
+  0%, 100% { box-shadow: 0 4px 15px rgba(255, 183, 77, 0.4); }
+  50% { box-shadow: 0 4px 25px rgba(255, 183, 77, 0.8); }
+}
+
+.start-button:hover {
+  background: #ff9800;
+  transform: scale(1.1);
+  box-shadow: 0 6px 25px rgba(255, 183, 77, 0.6);
+}
+
+.start-button:active {
+  transform: scale(0.95);
+}
+
+.footer {
+  margin-top: 30px;
+  font-size: 10px;
+  color: #888;
+  opacity: 0.7;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  h1 {
+    font-size: 24px;
+  }
+
+  .game-description {
+    font-size: 12px;
+  }
+
+  .member {
+    font-size: 10px;
+  }
+
+  .start-button {
+    font-size: 12px;
+    padding: 15px 30px;
+  }
+
+  .container {
+    padding: 20px;
+  }
+}
+

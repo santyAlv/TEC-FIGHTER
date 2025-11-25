@@ -8,6 +8,55 @@
 <body>
   <!-- red container div -->
   <div class="game-container">
+    <!-- Menú principal -->
+    <div id="mainMenu" class="menu-overlay">
+      <h1>Fighting Game</h1>
+      
+      <div class="menu-buttons">
+        <button id="startBtn">Jugar</button>
+        <button id="howBtn">Cómo jugar</button>
+      </div>
+    </div>
+
+    <!-- Pantalla "Cómo jugar" -->
+    <div id="howTo" class="menu-overlay hidden">
+      <h2>Cómo jugar</h2>
+      <div class="instructions">
+        <p><strong>Jugador 1:</strong> A izquierda, D derecha, W saltar, S atacar</p>
+        <br>
+        <p><strong>Jugador 2:</strong> ← izquierda, → derecha, ↑ saltar, ↓ atacar</p>
+        <br><hr><br>
+        <p><strong>Cómo se gana:</strong> Cada ataque reduce vida. El jugador que llegue a 0 pierde. También gana el que tenga más vida cuando termine el tiempo.</p>
+      </div>
+      <div class="menu-buttons">
+        <button id="howBackBtn">Volver</button>
+      </div>
+    </div>
+
+    <!-- Menú de fin de partida -->
+    <div id="gameOverMenu" class="menu-overlay hidden">
+      <h2 id="gameOverText">Fin de la partida</h2>
+      <div class="menu-buttons">
+        <button id="replayBtn">Volver a jugar</button>
+        <button id="toMainBtn">Volver al inicio</button>
+      </div>
+    </div>
+
+    <!-- Menú de pausa -->
+    <div id="pauseMenu" class="menu-overlay hidden">
+      <h2>Pausa</h2>
+      <div class="menu-buttons">
+        <button id="pauseRestartBtn">Reiniciar</button>
+        <button id="pauseContinueBtn">Continuar</button>
+        <button id="pauseToMainBtn">Volver al inicio</button>
+      </div>
+    </div>
+
+    <!-- Round display -->
+    <div id="roundDisplay" style="position: absolute; top: 70px; left: 50%; transform: translateX(-50%); color: white; text-align: center; font-size: 16px; z-index: 10; font-family: 'Press Start 2P', cursive; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); display: none;">
+      Round 1 de 3<br>P1: 0 - P2: 0
+    </div>
+
     <!-- smaller red container div -->
     <div class="ui-container">
       <!-- player health -->
@@ -18,7 +67,7 @@
 
       <!-- timer -->
       <div id="timer">
-        10
+        60
       </div>
 
       <!-- enemy health -->

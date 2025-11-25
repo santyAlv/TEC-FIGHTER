@@ -16,9 +16,10 @@ class Sprite {
     this.framesMax = framesMax
     this.framesCurrent = 0
     this.framesElapsed = 0
-    this.framesHold = 5
+    this.framesHold = 10 // Aumentado de 5 a 10 para animaciones más lentas
     this.offset = offset
     this.isBackground = isBackground
+    this.facingRight = true // true = mira derecha, false = mira izquierda
   }
 
   draw() {
@@ -47,17 +48,52 @@ class Sprite {
         scaledHeight
       )
     } else {
-      c.drawImage(
-        this.image,
-        this.framesCurrent * (this.image.width / this.framesMax),
-        0,
-        this.image.width / this.framesMax,
-        this.image.height,
-        this.position.x - this.offset.x,
-        this.position.y - this.offset.y,
-        (this.image.width / this.framesMax) * this.scale,
-        this.image.height * this.scale
-      )
+      // Verificar que la imagen esté cargada
+      if (!this.image || !this.image.complete || this.image.width === 0) {
+        return // No dibujar si la imagen no está lista
+      }
+      
+      const frameWidth = this.image.width / this.framesMax
+      const drawWidth = frameWidth * this.scale
+      const drawHeight = this.image.height * this.scale
+      const drawX = this.position.x - this.offset.x
+      const drawY = this.position.y - this.offset.y
+
+      // Voltear sprite si está mirando a la izquierda
+      if (this.facingRight === false) {
+        // Voltear horizontalmente desde el centro del sprite
+        c.save()
+        const centerX = drawX + drawWidth / 2
+        const centerY = drawY + drawHeight / 2
+        c.translate(centerX, centerY)
+        c.scale(-1, 1) // Voltear horizontalmente
+        c.translate(-centerX, -centerY)
+        c.drawImage(
+          this.image,
+          this.framesCurrent * frameWidth,
+          0,
+          frameWidth,
+          this.image.height,
+          drawX,
+          drawY,
+          drawWidth,
+          drawHeight
+        )
+        c.restore()
+      } else {
+        // Dibujar normal (mira a la derecha)
+        c.drawImage(
+          this.image,
+          this.framesCurrent * frameWidth,
+          0,
+          frameWidth,
+          this.image.height,
+          drawX,
+          drawY,
+          drawWidth,
+          drawHeight
+        )
+      }
     }
   }
 
@@ -102,7 +138,7 @@ class Fighter extends Sprite {
     this.velocity = velocity
     this.width = 50
     this.height = 150
-    this.lastKey
+    this.lastKey = null
     this.attackBox = {
       position: {
         x: this.position.x,
@@ -117,10 +153,12 @@ class Fighter extends Sprite {
     this.health = 100
     this.framesCurrent = 0
     this.framesElapsed = 0
-    this.framesHold = 5
+    this.framesHold = 10 // Aumentado de 5 a 10 para animaciones más lentas
     this.sprites = sprites
     this.dead = false
     this.canJump = true // Nueva propiedad para controlar si puede saltar
+    this.attackHit = false // Flag para rastrear si el ataque actual ya golpeó
+    this.attackActiveFramesStart = false // Flag para rastrear cuando empiezan los frames activos
 
     for (const sprite in this.sprites) {
       sprites[sprite].image = new Image()
@@ -129,40 +167,20 @@ class Fighter extends Sprite {
   }
 
   update() {
-    this.draw()
+    // Este método solo actualiza la física, NO dibuja
+    // El dibujo se hace explícitamente después de establecer la orientación
+    
+    // Actualizar animaciones
     if (!this.dead) this.animateFrames()
 
-    // attack boxes
-    this.attackBox.position.x = this.position.x + this.attackBox.offset.x
-    this.attackBox.position.y = this.position.y + this.attackBox.offset.y
-
-    // draw the attack box
-    // c.fillRect(
-    //   this.attackBox.position.x,
-    //   this.attackBox.position.y,
-    //   this.attackBox.width,
-    //   this.attackBox.height
-    // )
-
-    this.position.x += this.velocity.x
-    this.position.y += this.velocity.y
-
-    // gravity function - calculate ground level based on canvas height
-    const groundOffset = Math.max(60, canvas.height * 0.02) // Adaptive ground level
-    const groundLevel = canvas.height - groundOffset
-    if (this.position.y + this.height + this.velocity.y >= groundLevel) {
-      this.velocity.y = 0
-      this.position.y = groundLevel - this.height
-      this.canJump = true // Permitir saltar cuando toque el suelo
-    } else {
-      this.velocity.y += gravity
-      this.canJump = false // No permitir saltar cuando esté en el aire
-    }
+    // La física y attackBoxes se actualizan en index.js después de establecer orientación
   }
 
   attack() {
     this.switchSprite('attack1')
     this.isAttacking = true
+    this.attackHit = false // Reset flag cuando comienza un nuevo ataque
+    this.attackActiveFramesStart = false // Reset flag de frames activos
   }
 
   takeHit() {
